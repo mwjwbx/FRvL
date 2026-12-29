@@ -59,3 +59,35 @@ def wake(signal, dt, diameter, inlet):
     freq = np.fft.rfftfreq(y.size, dt)
     peak = freq[1 + np.argmax(psd[1:])]
     return freq, psd, peak, peak * diameter / inlet
+
+
+def wake_region(field, dt, diameter=0.16, center=(0.2, 0.5)):
+    """Mean of pointwise one-sided spectra between one and four diameters downstream.
+
+    Input vorticity has shape [X,Y,time] over the selected interval. The
+    indexed unit square includes x=i/n and y=j/n. Include observed sites.
+    """
+    w = np.asarray(field, dtype=np.float64)
+    if w.ndim != 3 or w.shape[2] < 4 or not np.isfinite(w).all():
+        raise ValueError("Expected finite vorticity [X,Y,T] on the unit square")
+    if min(dt, diameter) <= 0 or not np.isfinite([dt, diameter, *center]).all():
+        raise ValueError("Check physical parameters")
+    x, y = np.indices(w.shape[:2]) / np.array(w.shape[:2])[:, None, None]
+    keep = (
+        (x >= center[0] + diameter)
+        & (x <= center[0] + 4 * diameter)
+        & (abs(y - center[1]) <= diameter)
+    )
+    if not keep.any():
+        raise ValueError("No grid sites in the specified wake")
+    from scipy.signal import periodogram
+
+    f, p = periodogram(
+        w[keep],
+        fs=1 / dt,
+        window=np.hanning(w.shape[2]),
+        detrend="constant",
+        scaling="density",
+        axis=-1,
+    )
+    return f, p.mean(axis=0), int(keep.sum())

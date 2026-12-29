@@ -86,7 +86,7 @@ See the [checkpoint catalog](CHECKPOINTS.md) for release tags, SHA-256 checks, m
 
 ## Physical diagnostics
 
-[diagnostics.py](frvl/diagnostics.py) provides two functions for saved vorticity sequences. The first returns kinetic energy and relative velocity error on complete nonzero Fourier shells of the periodic unit square. The second takes a wake signal, recording interval, cylinder diameter and inlet speed. It removes the mean, applies a Hann window and returns the one-sided power spectral density, dominant nonzero frequency and Strouhal number.
+[diagnostics.py](frvl/diagnostics.py) provides functions for saved vorticity sequences. The first returns kinetic energy and relative velocity error on complete nonzero Fourier shells of the periodic unit square. The second takes a wake signal, recording interval, cylinder diameter and inlet speed. It removes the mean, applies a Hann window and returns the one-sided power spectral density, dominant nonzero frequency and Strouhal number.
 
 ```python
 import numpy as np
@@ -97,6 +97,8 @@ with np.load("kol-reconstruction.npz") as d:
 ```
 
 For a 200-frame wake on the 128 by 128 grid, use `wake(field[64, 64, 50:200], dt, diameter, inlet)` for each method with the same trajectory parameters and probe. Use the inlet speed of that trajectory. The short cylinder example above is too brief to measure a reliable shedding frequency.
+
+For the regional comparison, call `wake_region(field[..., 50:200], dt=0.1)` from `frvl.diagnostics` on each 200-frame wake. It evaluates the periodogram separately at 2,501 grid sites from one to four diameters downstream and up to one diameter from the centreline. It then averages power at each frequency. The relative spectral discrepancy is the sum of absolute differences over positive frequencies divided by the sum of reference powers on the same bins.
 
 ## Repository map
 

@@ -25,3 +25,16 @@ class SpectrumTest(TestCase):
             )
         with self.assertRaises(ValueError):
             wake(np.ones(150), 0.1, 0.16, 0.67)
+
+    def test_regional_spectrum_averages_power(self):
+        from frvl.diagnostics import wake_region
+
+        x = np.arange(16)
+        y = np.sin(2 * np.pi * 3 * x / 16)
+        # Opposite phases would cancel if averaged before computing spectra.
+        w = (-1.0) ** np.arange(128)[:, None, None] * np.ones((1, 128, 1)) * y
+        f, p, n = wake_region(w, 0.1)
+        q, r, _, _ = wake(y, 0.1, 0.16, 0.67)
+        self.assertEqual(n, 2501)
+        np.testing.assert_allclose(f, q)
+        np.testing.assert_allclose(p, r)
