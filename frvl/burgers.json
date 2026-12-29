@@ -1,0 +1,82 @@
+{
+  "model": {
+    "decoder": {
+      "vit_fourier_scales": 8,
+      "vit_heads": 8,
+      "vit_hidden_dim": 256,
+      "vit_layers": 6
+    },
+    "encoder": {
+      "num_latent_queries": 64,
+      "num_scales": 8,
+      "perceiver_depth": 6,
+      "pos_enc_dim": 32,
+      "use_pos_enc": true,
+      "vit_depth": 4,
+      "vit_dim": 256,
+      "vit_heads": 8,
+      "vit_patch_size": [
+        32,
+        2
+      ]
+    },
+    "in_channels": 1,
+    "latent_dim": 128,
+    "only_KLRegularization": true,
+    "out_channels": 1,
+    "param_cond_num": 0,
+    "spatial_cond_num": 0,
+    "spatial_dim": 1,
+    "st_cond_num": 0,
+    "type": "unconditional"
+  },
+  "data": {
+    "spatial_resolution": [
+      1024
+    ],
+    "window_size": 16,
+    "spatial_range": [
+      [
+        -1.0,
+        1.0
+      ]
+    ],
+    "time_resolution": 201,
+    "time_range": [
+      0.0,
+      2.01
+    ]
+  },
+  "norm": {
+    "mean": -0.01605847477912903,
+    "std": 0.6287968754768372
+  },
+  "prior": {
+    "backbone": "dit_token",
+    "cond_channels": 128,
+    "dit": {
+      "depth": 8,
+      "dropout": 0.1,
+      "embed_dim": 256,
+      "max_len": 160,
+      "mlp_ratio": 4.0,
+      "num_heads": 8
+    },
+    "input_channels": 128,
+    "input_shape": [
+      64,
+      128
+    ],
+    "is_conditional": false,
+    "latent_format": "token",
+    "phys_dim": 0,
+    "type": "flow_matching",
+    "use_phys_params": false
+  },
+  "stride": 12,
+  "files": {
+    "burgers-encoder_decoder.pt": "90aac3d6c1c285ccf703a33c50528edad0f72c804ac4b563872c636af755401a",
+    "burgers-prior.pt": "691aafb06e7097a881eabac722eb3a15a02edb5a4244ce8cbd0ae2d15588ef03",
+    "burgers-conditional.pt": "c462690e23126e0889d88b399792b983fcc790432ff4c65cf2d3bf0987763135"
+  }
+}

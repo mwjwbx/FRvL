@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.pt
+*.pth
+*.npz
+*.npy
+*.h5
+.venv/
+.pytest_cache/
+weights/
+data/
+vendor/
