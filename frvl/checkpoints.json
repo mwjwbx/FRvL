@@ -2896,5 +2896,88 @@
         "eps": 0.001
       }
     }
+  },
+  "burgers-multires": {
+    "tag": "burgers-multires-v1",
+    "filename": "burgers-multires.pt",
+    "size": 40768556,
+    "sha256": "a97d9c705f274bada7d1350e4e34ff846713ad406c5740be80c81a8a1ea4998c",
+    "parts": [
+      {
+        "name": "burgers-multires.pt",
+        "size": 40768556,
+        "sha256": "a97d9c705f274bada7d1350e4e34ff846713ad406c5740be80c81a8a1ea4998c"
+      }
+    ],
+    "format": "torch",
+    "tensors": 209,
+    "config": {
+      "model": {
+        "type": "unconditional",
+        "use_iano": true,
+        "spatial_dim": 1,
+        "in_channels": 1,
+        "out_channels": 1,
+        "param_cond_num": 0,
+        "spatial_cond_num": 0,
+        "st_cond_num": 0,
+        "only_KLRegularization": true,
+        "latent_dim": 128,
+        "encoder": {
+          "use_pos_enc": true,
+          "pos_enc_dim": 32,
+          "num_scales": 8,
+          "vit_dim": 256,
+          "vit_depth": 4,
+          "vit_heads": 8,
+          "vit_patch_size": [
+            32,
+            2
+          ],
+          "num_latent_queries": 64,
+          "perceiver_depth": 6
+        },
+        "decoder": {
+          "vit_hidden_dim": 256,
+          "vit_layers": 6,
+          "vit_heads": 8,
+          "vit_fourier_scales": 8
+        }
+      },
+      "data": {
+        "spatial_resolution": [
+          1024
+        ],
+        "window_size": 16,
+        "spatial_range": [
+          [
+            0.0,
+            1.0
+          ]
+        ],
+        "time_resolution": 201,
+        "time_range": [
+          0.0,
+          2.01
+        ]
+      },
+      "norm": {
+        "mean": -0.016733964905142784,
+        "std": 0.6283931732177734
+      },
+      "rep_multires": {
+        "downsample_factors": [
+          1,
+          2
+        ],
+        "lambda_ind": 1.0,
+        "lambda_rep": 0.001,
+        "sample_ratio_mean": 1.0,
+        "sample_ratio_ind": 1.0,
+        "sample_points_mean": 4096,
+        "sample_points_ind": 4096
+      },
+      "epoch": 200
+    }
   }
 }

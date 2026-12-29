@@ -1,6 +1,6 @@
 # Checkpoints
 
-The [machine-readable catalog](frvl/checkpoints.json) lists 61 artifacts, including alternate model sizes, observation schedules and split-specific comparisons. A single trained model can have many stored parameters. We count a tensor dictionary or one complete Orbax step directory as one artifact, irrespective of its number of download parts.
+The [machine-readable catalog](frvl/checkpoints.json) lists 62 artifacts, including alternate model sizes, observation schedules and split-specific comparisons. A single trained model can have many stored parameters. We count a tensor dictionary or one complete Orbax step directory as one artifact, irrespective of its number of download parts.
 
 | Release | Artifacts | Contents |
 |---|---:|---|
@@ -9,13 +9,16 @@ The [machine-readable catalog](frvl/checkpoints.json) lists 61 artifacts, includ
 | [models-v1](https://github.com/mwjwbx/FRvL/releases/tag/models-v1) | 16 | Seven latent priors, five conditional models and four additional autoencoders |
 | [baselines-v1](https://github.com/mwjwbx/FRvL/releases/tag/baselines-v1) | 25 | FNO, S3GM, LMFM, ECI and physical-space controls |
 | [fundiff-v1](https://github.com/mwjwbx/FRvL/releases/tag/fundiff-v1) | 15 | FunDiff FAE and DiT trees for Burgers, Kolmogorov and cylinder experiments |
+| [burgers-multires-v1](https://github.com/mwjwbx/FRvL/releases/tag/burgers-multires-v1) | 1 | Separate Burgers autoencoder trained on two grids |
 
 ## Select a download
 
-From the repository root, run any of the following commands after installing the dependencies. The full archive occupies 13,987,716,366 bytes. Allow extra disk space for a temporary copy of the largest selected file.
+From the repository root, run any of the following commands after installing the dependencies. The full archive occupies 14,028,484,922 bytes. Allow extra disk space for a temporary copy of the largest selected file.
 
 ```bash
 python -m frvl.archive --list
+python -m frvl.archive burgers-multires --inspect
+python -m frvl.multires
 python -m frvl.archive kol2d-autoencoder conditional-kol2d --inspect
 python -m frvl.archive cylinder2d-autoencoder conditional-cylinder2d --inspect
 python -m frvl.archive --tag models-v1 --inspect
@@ -36,7 +39,7 @@ PyTorch files are tensor dictionaries for inference. Load them with `torch.load(
 
 ## Scope of the archive
 
-The three demonstrations use historical patch encoders. The coordinate encoder in the source tree has a separate architecture. Its structural test uses random initialization. We have no verified Burgers checkpoint for the separate representation study. The missing FunDiff pairs below cannot be reconstructed by picking a nearby step.
+The three demonstrations use historical patch encoders. The coordinate encoder in the source tree has a separate architecture. Its structural test uses random initialization. The separate Burgers representation run was recovered from the training archive at epoch 200. Its paired grids are 1024 × 16 and 512 × 8, with a representation weight of 0.001. It uses a patch encoder. We verified both forward passes, but cannot attribute any specific table entry to that file. Keep the original Burgers prior paired with its own encoder and decoder. The missing FunDiff pairs below cannot be reconstructed by picking a nearby step.
 
 | FunDiff experiment | FAE step | DiT step | Available from this release |
 |---|---:|---:|---|
