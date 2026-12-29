@@ -2,6 +2,8 @@
 
 Flow reconstruction and prediction from sparse space-time observations via latent ECI sampling.
 
+[Checkpoint catalog](CHECKPOINTS.md) · [Data generators](datasets/README.md) · [2D inference](#two-dimensional-examples) · [Physical diagnostics](#physical-diagnostics)
+
 ## Sparse reconstruction in motion
 
 Read each row from left to right. The first panel shows the observed samples, the second the FRvL reconstruction, the third the corresponding reference and the fourth the pointwise absolute error. These three archived runs use approximately 5% random measurements. The previews show every second frame. The videos retain all 200 frames at 20 fps. The scale stays fixed throughout each sequence.
@@ -49,19 +51,52 @@ The optional weight activates the finite-volume penalty during guided updates. T
 
 ## Scope
 
-These are historical Burgers checkpoints. The supplied encoder uses patch tokens and a Perceiver. The global and local coordinate branches in the full FRvL design use a different encoder. These weights do not establish reproduction of the full benchmark tables. Neither training data nor optimizer state is included.
+The Burgers example uses historical checkpoints. The supplied encoder uses patch tokens and a Perceiver. The global and local coordinate branches in the full FRvL design use a different encoder. These weights do not establish reproduction of the full benchmark tables. Neither training data nor optimizer state is included.
 
 The original implementation draws on [FunDiff](https://github.com/sifanexisted/fundiff) for the function autoencoder design. The article describes the data protocols and the associated methods.
 
 ## Two-dimensional examples
 
+For sparse reconstruction on a generated Kolmogorov trajectory, run
+
+```bash
+python -m frvl.archive kol2d-autoencoder conditional-kol2d --inspect
+python -m datasets.kolmogorov --frames 24 --duration 11.5 --output kol.npy
+python -m frvl.sparse kol2d kol.npy --fraction .05 --frames 24 --output kol-reconstruction.npz
+```
+
+For the cylinder case first follow the [solver setup](datasets/README.md), then run
+
+```bash
+python -m frvl.archive cylinder2d-autoencoder conditional-cylinder2d --inspect
+python -m datasets.cylinder --frames 12 --duration 1.2 --output wake.npy
+python -m frvl.sparse cylinder2d wake.npy --fraction .05 --frames 12 --output wake-reconstruction.npz
+```
+
+The input is vorticity in physical units with axes [sample,x,y,time] or [x,y,time]. Each command reconstructs two overlapping windows. The previous-window model contains its backbone. The two-dimensional examples use observation and overlap guidance with zero physics weight. The full fields are used to generate and score the observations. The sampler receives only the masked data. For actual sparse measurements, store unobserved values as NaNs and omit `--fraction`. Files contain the observation mask, values, valid spatial cells and reconstruction. The dense evaluation example additionally saves the reference.
+
+For a single dense window without the conditional generator, use
+
 ```bash
 python -m frvl.download --fields
-python -m datasets.kolmogorov --frames 16 --duration 1.5 --output kol.npy
 python -m frvl.reconstruct kol2d kol.npy --output kol-decoded.npy
 ```
 
-The [2D release](https://github.com/mwjwbx/FRvL/releases/tag/fields-v1) provides historical Kolmogorov and cylinder **autoencoders**. These two models take complete input windows. They do not supply the sparse 2D flow priors. [Dataset instructions](datasets/README.md) cover initial conditions, the pinned external cylinder solver, axis order, and the difference between example fields and archived test cases.
+See the [checkpoint catalog](CHECKPOINTS.md) for release tags, SHA-256 checks, model pairings and known gaps. The examples use small optimization budgets to demonstrate the pipeline. Their metrics apply to their inputs and settings only.
+
+## Physical diagnostics
+
+[diagnostics.py](frvl/diagnostics.py) provides two functions for saved vorticity sequences. The first returns kinetic energy and relative velocity error on complete nonzero Fourier shells of the periodic unit square. The second takes a wake signal, recording interval, cylinder diameter and inlet speed. It removes the mean, applies a Hann window and returns the one-sided power spectral density, dominant nonzero frequency and Strouhal number.
+
+```python
+import numpy as np
+from frvl.diagnostics import shells, wake
+
+with np.load("kol-reconstruction.npz") as d:
+    k, reference_energy, predicted_energy, velocity_error = shells(d["truth"], d["prediction"])
+```
+
+For a 200-frame wake on the 128 by 128 grid, use `wake(field[64, 64, 50:200], dt, diameter, inlet)` for each method with the same trajectory parameters and probe. Use the inlet speed of that trajectory. The short cylinder example above is too brief to measure a reliable shedding frequency.
 
 ## Repository map
 
@@ -71,6 +106,8 @@ The [2D release](https://github.com/mwjwbx/FRvL/releases/tag/fields-v1) provides
 | [frvl/flow.py](frvl/flow.py) | Conditional latent generator, endpoint corrections and overlap penalties |
 | [frvl/coordinates](frvl/coordinates) | Separate coordinate encoders with global aggregation, continuous local tokens and query decoding |
 | [frvl/reconstruct.py](frvl/reconstruct.py) | Chunked decoding of dense 2D fields |
+| [frvl/archive.py](frvl/archive.py) | Resumable checkpoint downloads and verification |
+| [frvl/sparse.py](frvl/sparse.py) | Sparse Kolmogorov and cylinder vorticity reconstruction |
 | [datasets](datasets) | Periodic Burgers, forced Kolmogorov vorticity and cylinder-wake scripts |
 | [tests](tests) | CPU model and numerical checks |
 
