@@ -46,3 +46,15 @@ class DownloadTest(TestCase):
             with self.assertRaises(ValueError):
                 fetch(row, folder)
             self.assertEqual(out.read_bytes(), b"one-bad")
+
+    def test_transient_http_failure(self):
+        from urllib.error import HTTPError
+        body = b"restored"
+        part = dict(name="x.pt", size=len(body), sha256=hashlib.sha256(body).hexdigest())
+        row = dict(part, filename="x.pt", tag="example", parts=[part])
+        with TemporaryDirectory() as folder, patch("frvl.archive.time.sleep"), patch(
+            "frvl.archive.urlopen",
+            side_effect=[HTTPError("test", 503, "busy", {}, None), io.BytesIO(body)],
+        ) as get:
+            self.assertEqual(fetch(row, Path(folder)).read_bytes(), body)
+            self.assertEqual(get.call_count, 2)

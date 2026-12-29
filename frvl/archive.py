@@ -10,8 +10,9 @@ import zipfile
 from pathlib import Path
 from urllib.request import urlopen
 from urllib.error import HTTPError
+from http.client import IncompleteRead
 
-from .download import URL
+URL = "https://github.com/mwjwbx/FRvL/releases/download/"
 
 INDEX = json.loads(Path(__file__).with_name("checkpoints.json").read_text())
 
@@ -42,7 +43,7 @@ def fetch_part(tag, part, cache):
                     raise OSError(f"Size or SHA-256 mismatch for {path.name}")
                 temp.replace(path)
                 return path
-            except OSError as exc:
+            except (OSError, IncompleteRead) as exc:
                 if attempt == 3 or (isinstance(exc, HTTPError) and exc.code == 404):
                     raise
                 time.sleep(2**attempt)
