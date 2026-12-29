@@ -1,0 +1,80 @@
+{
+  "model": {
+    "type": "unconditional",
+    "spatial_dim": 1,
+    "in_channels": 1,
+    "out_channels": 1,
+    "param_cond_num": 0,
+    "spatial_cond_num": 0,
+    "st_cond_num": 0,
+    "only_KLRegularization": true,
+    "latent_dim": 128,
+    "encoder": {
+      "architecture": "slice_perceiver",
+      "variant": "aggregate_then_mlp",
+      "periodic_spatial": true,
+      "assignment_init": "xavier_uniform",
+      "learnable_temperature": true,
+      "temperature_mode": "scalar",
+      "temperature_init": 0.15,
+      "temperature_min": 0.03,
+      "temperature_max": 0.5,
+      "use_pos_enc": true,
+      "pos_enc_dim": 32,
+      "num_scales": 4,
+      "point_hidden_dim": 128,
+      "feature_dim": 256,
+      "num_slices": 8,
+      "slice_identity": true,
+      "slice_identity_init_std": 0.001,
+      "slice_identity_max_ratio": 0.1,
+      "num_latent_queries": 256,
+      "num_heads": 8,
+      "perceiver_num_heads": 8,
+      "max_encoder_points": null,
+      "perceiver_cross_depth": 2,
+      "perceiver_depth": 4,
+      "perceiver_mlp_ratio": 2,
+      "slice_chunk_size": 16384,
+      "checkpoint_chunks": false,
+      "faster_slice": false,
+      "local_branch": {
+        "spacetime": true,
+        "overlap_fraction": 0.5,
+        "operator": "continuous_integral_v1",
+        "centers_per_axis": [
+          32,
+          8
+        ],
+        "channels": 256,
+        "token_projection": "identity",
+        "input_pos_encoding": "none",
+        "center_pos_encoding": "fourier_v1",
+        "center_pos_scale": 0.001,
+        "center_pos_max_ratio": 0.1,
+        "point_chunk_size": 32768,
+        "support_width": [
+          0.03125,
+          0.125
+        ],
+        "support_overlap": 0.0,
+        "support_volume_normalization": true,
+        "kernel_grid": [
+          8,
+          4
+        ]
+      },
+      "pre_perceiver_depth": 0,
+      "branch_norm": "layer_norm",
+      "aggregation_mlp_position": "post",
+      "aggregation_projection": "linear",
+      "use_perceiver": true
+    },
+    "decoder": {
+      "vit_hidden_dim": 256,
+      "vit_layers": 4,
+      "vit_heads": 8,
+      "vit_fourier_scales": 8
+    }
+  }
+}

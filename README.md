@@ -28,3 +28,26 @@ The optional weight activates the finite-volume penalty during guided updates. T
 These are historical Burgers checkpoints. The supplied encoder uses patch tokens and a Perceiver. The global and local coordinate branches in the full FRvL design use a different encoder. These weights do not establish reproduction of the full benchmark tables. Neither training data nor optimizer state is included.
 
 The original implementation draws on [FunDiff](https://github.com/sifanexisted/fundiff) for the function autoencoder design. The article describes the data protocols and the associated methods.
+
+## Two-dimensional examples
+
+```bash
+python -m frvl.download --fields
+python -m datasets.kolmogorov --frames 16 --duration 1.5 --output kol.npy
+python -m frvl.reconstruct kol2d kol.npy --output kol-decoded.npy
+```
+
+The [2D release](https://github.com/mwjwbx/FRvL/releases/tag/fields-v1) provides historical Kolmogorov and cylinder **autoencoders**. These two models take complete input windows. They do not supply the sparse 2D flow priors. [Dataset instructions](datasets/README.md) cover initial conditions, the pinned external cylinder solver, axis order, and the difference between example fields and archived test cases.
+
+## Repository map
+
+| Location | Contents |
+|---|---|
+| [frvl/demo.py](frvl/demo.py) | Masked Burgers inference with optional finite-volume guidance |
+| [frvl/flow.py](frvl/flow.py) | Conditional latent generator, endpoint corrections and overlap penalties |
+| [frvl/coordinates](frvl/coordinates) | Separate coordinate encoders with global aggregation, continuous local tokens and query decoding |
+| [frvl/reconstruct.py](frvl/reconstruct.py) | Chunked decoding of dense 2D fields |
+| [datasets](datasets) | Periodic Burgers, forced Kolmogorov vorticity and cylinder-wake scripts |
+| [tests](tests) | CPU model and numerical checks |
+
+Run `python -m unittest discover -s tests -v` after downloading the Burgers weights. The coordinate model test exercises randomly initialized layers with a separate configuration. It must never be used to interpret the patch checkpoints as trained coordinate-encoder weights.

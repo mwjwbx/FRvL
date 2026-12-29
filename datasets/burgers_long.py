@@ -26,7 +26,9 @@ def initial_condition(x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     return u.astype(np.float64)
 
 
-def solve_burgers_periodic(u0: np.ndarray, nu: float, output_dt: float, internal_dt: float, n_steps: int, dx: float) -> np.ndarray:
+def solve_burgers_periodic(
+    u0: np.ndarray, nu: float, output_dt: float, internal_dt: float, n_steps: int, dx: float
+) -> np.ndarray:
     """Pseudo-spectral semi-implicit solver on the periodic interval [-1, 1)."""
     u = u0.copy()
     nx = u0.size
@@ -54,7 +56,10 @@ def solve_burgers_periodic(u0: np.ndarray, nu: float, output_dt: float, internal
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", default="data/test/paper_references/long_data/burgers1d/1D_Burgers_Nu0.001_long_converted.h5")
+    parser.add_argument(
+        "--output",
+        default="data/test/paper_references/long_data/burgers1d/1D_Burgers_Nu0.001_long_converted.h5",
+    )
     parser.add_argument("--num_samples", type=int, default=2)
     parser.add_argument("--nx", type=int, default=1024)
     parser.add_argument("--time_end", type=float, default=4.02)
