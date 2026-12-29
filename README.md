@@ -2,6 +2,30 @@
 
 Flow reconstruction and prediction from sparse space-time observations via latent ECI sampling.
 
+## Sparse reconstruction in motion
+
+Read each row from left to right. The first panel shows the observed samples, the second the FRvL reconstruction, the third the corresponding reference and the fourth the pointwise absolute error. These three archived runs use approximately 5% random measurements. The previews show every second frame. The videos retain all 200 frames at 20 fps. The scale stays fixed throughout each sequence.
+
+### Burgers velocity
+
+[![Burgers velocity animation showing observations, reconstruction, reference and absolute error](media/burgers.gif)](media/burgers.mp4)
+
+[Full-resolution MP4 · 200 frames](https://raw.githubusercontent.com/mwjwbx/FRvL/main/media/burgers.mp4)
+
+### Kolmogorov vorticity
+
+[![Kolmogorov vorticity animation showing observations, reconstruction, reference and absolute error](media/kolmogorov.gif)](media/kolmogorov.mp4)
+
+[Full-resolution MP4 · 200 frames](https://raw.githubusercontent.com/mwjwbx/FRvL/main/media/kolmogorov.mp4)
+
+### Cylinder wake
+
+[![Cylinder wake animation showing observations, reconstruction, reference and absolute error](media/cylinder.gif)](media/cylinder.mp4)
+
+[Full-resolution MP4 · 200 frames](https://raw.githubusercontent.com/mwjwbx/FRvL/main/media/cylinder.mp4)
+
+The movies are archived experiment outputs from the Burgers random layout and the two matched random-sensor comparisons. The demonstration below uses a separate generated input.
+
 ## Run a two-window Burgers reconstruction
 
 Use Python 3.10 or newer. From the root of a fresh clone, run
