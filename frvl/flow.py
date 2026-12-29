@@ -727,7 +727,16 @@ class ConditionalFlowMatching(nn.Module):
             x0_norm = x_cents.unsqueeze(0).expand(B, -1)
             num_control_volumes = x0_norm.shape[1]
         else:
-            x0_norm = torch.rand(B, num_control_volumes, device=device) * (1 - 2 * h_norm) + h_norm
+            x0_norm = (
+                torch.rand(
+                    B,
+                    num_control_volumes,
+                    device=device,
+                    generator=physics_config.get("generator"),
+                )
+                * (1 - 2 * h_norm)
+                + h_norm
+            )
         n_gp_t = physics_config["gauss_point"]
         n_gp_x = 2 * n_gp_t
         from scipy.special import roots_legendre
@@ -858,8 +867,26 @@ class ConditionalFlowMatching(nn.Module):
             t0_norm = t_grid.reshape(-1).unsqueeze(0).expand(B, -1)
             num_control_volumes = x0_norm.shape[1]
         else:
-            x0_norm = torch.rand(B, num_control_volumes, device=device) * (1 - 2 * h_norm) + h_norm
-            t0_norm = torch.rand(B, num_control_volumes, device=device) * (1 - 2 * tau_norm) + tau_norm
+            x0_norm = (
+                torch.rand(
+                    B,
+                    num_control_volumes,
+                    device=device,
+                    generator=physics_config.get("generator"),
+                )
+                * (1 - 2 * h_norm)
+                + h_norm
+            )
+            t0_norm = (
+                torch.rand(
+                    B,
+                    num_control_volumes,
+                    device=device,
+                    generator=physics_config.get("generator"),
+                )
+                * (1 - 2 * tau_norm)
+                + tau_norm
+            )
         n_gp_t = physics_config["gauss_point"]
         n_gp_x = 2 * n_gp_t
         (xi_t, weights_t) = roots_legendre(n_gp_t)

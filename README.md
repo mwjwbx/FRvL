@@ -2,7 +2,7 @@
 
 Flow reconstruction and prediction from sparse space-time observations via latent ECI sampling.
 
-[Checkpoint catalog](CHECKPOINTS.md) · [Data generators](datasets/README.md) · [2D inference](#two-dimensional-examples) · [Physical diagnostics](#physical-diagnostics)
+[Burgers example](#run-a-two-window-burgers-reconstruction) · [Blind forecast](#blind-burgers-forecast) · [Checkpoint catalog](CHECKPOINTS.md) · [Data generators](datasets/README.md) · [2D inference](#two-dimensional-examples) · [Physical diagnostics](#physical-diagnostics)
 
 ## Sparse reconstruction in motion
 
@@ -48,6 +48,18 @@ python -m frvl.demo --input my_trajectory.npy --output reconstruction.npz
 ```
 
 The optional weight activates the finite-volume penalty during guided updates. The first command uses a small smoke-test budget. Supply a finite array of shape [1024, T], T at least 16, sampled at intervals of 0.01. Keep the original normalization statistics. The demo uses a generated initial condition, so its relative error measures this example only.
+
+## Blind Burgers forecast
+
+[Protocol and batch commands](experiments/README.md) · [Forecast code](frvl/extrapolate.py)
+
+After downloading the Burgers weights, run a paired comparison on one new periodic solution.
+
+```bash
+python -m frvl.extrapolate --device cuda --case 20261231 --output runs/20261231 --physics 0.2 0.02 0.005
+```
+
+The sampler receives 16 frames ending at time 2.00. All later values, including those at both ends of the grid, are withheld. The script writes the predicted fields and scores only the next 50 frames. The zero-weight control runs automatically. Use `--device cpu` if CUDA is unavailable.
 
 ## Scope
 
@@ -105,6 +117,7 @@ For the regional comparison, call `wake_region(field[..., 50:200], dt=0.1)` from
 | Location | Contents |
 |---|---|
 | [frvl/demo.py](frvl/demo.py) | Masked Burgers inference with optional finite-volume guidance |
+| [frvl/extrapolate.py](frvl/extrapolate.py) | Blind paired forecasts with a separate random stream for control volumes |
 | [frvl/flow.py](frvl/flow.py) | Conditional latent generator, endpoint corrections and overlap penalties |
 | [frvl/coordinates](frvl/coordinates) | Separate coordinate encoders with global aggregation, continuous local tokens and query decoding |
 | [frvl/reconstruct.py](frvl/reconstruct.py) | Chunked decoding of dense 2D fields |
