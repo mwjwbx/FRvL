@@ -112,6 +112,22 @@ For a 200-frame wake on the 128 by 128 grid, use `wake(field[64, 64, 50:200], dt
 
 For the regional comparison, call `wake_region(field[..., 50:200], dt=0.1)` from `frvl.diagnostics` on each 200-frame wake. It evaluates the periodogram separately at 2,501 grid sites from one to four diameters downstream and up to one diameter from the centreline. It then averages power at each frequency. The relative spectral discrepancy is the sum of absolute differences over positive frequencies divided by the sum of reference powers on the same bins.
 
+### Measurement noise and conservation
+
+For a reconstruction with a fully observed history, align the reference and prediction at the same starting frame. Use time as the last axis. The noise comparison evaluates the next 50 frames while intermittent or coarse measurements continue. Pass a spatial boolean mask with `valid=fluid` to exclude a solid body.
+
+```python
+from frvl.diagnostics import post_history_error, noise_response, mean_vorticity_error
+
+# One pair of aligned arrays with 17 complete frames followed by 50 target frames.
+score = post_history_error(reference, prediction, history=17, frames=50)
+# Group these scores by noise level and trial for one flow, layout and sampler.
+# Rows correspond to 0.1%, 0.5%, 1% and 2% of the clean measurement standard deviation.
+medians, percent_change = noise_response(scores_by_level_and_trial)
+```
+
+For periodic vorticity with zero-mean forcing, compare the predicted and reference spatial means at each time. On a separate forecast interval, call `by_frame, average = mean_vorticity_error(reference, prediction)` with the two forecast arrays only. Report the full-field relative error alongside this diagnostic, since positive and negative errors can cancel in the spatial mean.
+
 ## Repository map
 
 | Location | Contents |

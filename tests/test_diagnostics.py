@@ -38,3 +38,38 @@ class SpectrumTest(TestCase):
         self.assertEqual(n, 2501)
         np.testing.assert_allclose(f, q)
         np.testing.assert_allclose(p, r)
+
+
+class ReconstructionTest(TestCase):
+    def test_mean_before_absolute_value(self):
+        from frvl.diagnostics import mean_vorticity_error
+
+        ref = np.zeros((1, 2, 3))
+        pred = np.array([[[1, -1, 1], [-1, -3, 1]]])
+        by_frame, score = mean_vorticity_error(ref, pred)
+        np.testing.assert_array_equal(by_frame, [0, 2, 1])
+        self.assertEqual(score, 1)
+        with self.assertRaises(ValueError):
+            mean_vorticity_error(ref, pred[..., :1])
+
+    def test_aligned_interval_and_fluid_mask(self):
+        from frvl.diagnostics import post_history_error
+
+        ref = np.array([[9, 3, 4, 1], [2, 0, 0, 1]])
+        pred = np.array([[0, 6, 4, 9], [2, 100, 90, 1]])
+        score = post_history_error(ref, pred, history=1, frames=2, valid=[True, False])
+        self.assertAlmostEqual(score, 3 / 5)
+        for args in (dict(history=1, frames=4), dict(history=-1, frames=1),
+                     dict(history=1, frames=2, valid=[False, True])):
+            with self.assertRaises(ValueError):
+                post_history_error(ref, pred, **args)
+
+    def test_percentage_of_medians(self):
+        from frvl.diagnostics import noise_response
+
+        medians, delta = noise_response([[2, 1, 9], [1, 8, 1], [9, 2, 3]])
+        np.testing.assert_array_equal(medians, [2, 1, 3])
+        np.testing.assert_allclose(delta, [0, -50, 50])
+        for errors in ([[0], [1]], [[1], [np.nan]], [[1], [-1]]):
+            with self.assertRaises(ValueError):
+                noise_response(errors)

@@ -1,4 +1,4 @@
-"""Energy on complete Fourier shells and a pointwise wake periodogram."""
+"""Field and spatial-mean errors, noise sensitivity, kinetic energy and wake spectra."""
 
 import numpy as np
 
@@ -91,3 +91,62 @@ def wake_region(field, dt, diameter=0.16, center=(0.2, 0.5)):
         axis=-1,
     )
     return f, p.mean(axis=0), int(keep.sum())
+
+def mean_vorticity_error(reference, prediction):
+    """Absolute discrepancy of spatial means per frame and its time average.
+
+    Both arrays contain [x, y, time] vorticity on the same uniform periodic
+    grid. Use the target time interval only. Spatial errors can cancel.
+    """
+    ref, pred = (np.asarray(a, dtype=np.float64) for a in (reference, prediction))
+    if (
+        ref.ndim != 3 or ref.shape != pred.shape or not ref.size
+        or not np.isfinite(ref).all() or not np.isfinite(pred).all()
+    ):
+        raise ValueError("Expected matching finite [x,y,time] vorticity arrays")
+    err = np.abs(pred.mean(axis=(0, 1)) - ref.mean(axis=(0, 1)))
+    return err, float(err.mean())
+
+
+def post_history_error(reference, prediction, *, history, frames=50, valid=None):
+    """Joint relative L2 on the next frames of an aligned pair, time last.
+
+    history counts leading frames to exclude from both arrays. The optional
+    spatial boolean mask selects the valid fluid domain at all times.
+    """
+    ref, pred = map(np.asarray, (reference, prediction))
+    if ref.ndim < 2 or ref.shape != pred.shape:
+        raise ValueError("Expected matching space-time arrays")
+    if any(isinstance(n, bool) or not isinstance(n, (int, np.integer))
+           for n in (history, frames)):
+        raise ValueError("History and frame counts must be integers")
+    if history < 0 or frames < 1 or history + frames > ref.shape[-1]:
+        raise ValueError("Requested interval is unavailable")
+    t = slice(history, history + frames)
+    x, y = (a[..., t].astype(np.float64, copy=False) for a in (ref, pred))
+    if valid is not None:
+        mask = np.asarray(valid)
+        if mask.dtype != np.bool_ or mask.shape != ref.shape[:-1]:
+            raise ValueError("Expected a boolean mask over spatial indices")
+        x, y = x[mask], y[mask]
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("Nonfinite entry in evaluated domain")
+    scale = np.linalg.norm(x)
+    if scale == 0:
+        raise ValueError("Relative error requires a nonzero reference")
+    return float(np.linalg.norm(y - x) / scale)
+
+
+def noise_response(errors):
+    """Medians and signed percent changes for [noise level, trial] errors.
+
+    The first row contains the baseline noise level. Call once per flow,
+    sensor layout and inference method to avoid mixing denominators.
+    """
+    x = np.asarray(errors, dtype=np.float64)
+    if x.ndim != 2 or not x.size or not np.isfinite(x).all() or (x < 0).any():
+        raise ValueError("Expected nonnegative finite errors by level and trial")
+    medians = np.median(x, axis=1)
+    if medians[0] == 0:
+        raise ValueError("Baseline median must be positive")
+    return medians, 100 * (medians / medians[0] - 1)
