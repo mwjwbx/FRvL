@@ -128,6 +128,12 @@ medians, percent_change = noise_response(scores_by_level_and_trial)
 
 For periodic vorticity with zero-mean forcing, compare the predicted and reference spatial means at each time. On a separate forecast interval, call `by_frame, average = mean_vorticity_error(reference, prediction)` with the two forecast arrays only. Report the full-field relative error alongside this diagnostic, since positive and negative errors can cancel in the spatial mean.
 
+### Optional offline correction for intermittent wake imaging
+
+`refine_wake_piv(decoded, acquired, lag=5, weight=20.0)` in [diagnostics.py](frvl/diagnostics.py) accepts reconstructed fields with time last and a boolean vector marking frames with measurements. For the 50-frame wake interval with one PIV image every four frames, use `acquired = np.arange(50) % 4 == 0`. Each fluid site is treated separately. The decoded values at PIV times stay fixed. All other times minimize the sum of squared deviations from the original reconstruction plus a penalty on squared second differences at the specified lag.
+
+The defaults come from an earlier interval of the same wake. The mean autocorrelation of centered reconstructions on frames 151–190 peaked at lag five among lags 1–12. A second difference and weight 20 minimized mean relative error on 40 calibration runs. Both sampling modes then used the same settings on frames 201–250. This optional step uses later decoded frames. Keep it separate from the base sampler and exclude it from online forecasting. Reassess the recurrence if the trajectory, flow parameters or time resolution change.
+
 ## Repository map
 
 | Location | Contents |

@@ -150,3 +150,35 @@ def noise_response(errors):
     if medians[0] == 0:
         raise ValueError("Baseline median must be positive")
     return medians, 100 * (medians / medians[0] - 1)
+
+
+def refine_wake_piv(prediction, acquired, *, lag=5, weight=20.0):
+    """Offline recurrence correction for decoded wake fields, time last.
+
+    Preserve decoded fields at acquisition times. Fit missing times by
+    penalizing squared deviations from the reconstruction and squared
+    second differences over the specified lag. Uses both past and future
+    frames. Calibrate the lag and weight for each flow before evaluation.
+    """
+    pred = np.asarray(prediction, dtype=np.float64)
+    sampled = np.asarray(acquired)
+    if pred.ndim < 2 or not pred.size or not np.isfinite(pred).all():
+        raise ValueError("Expected finite decoded fields with time last")
+    n = pred.shape[-1]
+    if sampled.dtype != np.bool_ or sampled.shape != (n,) or not sampled.any():
+        raise ValueError("Pass one boolean per frame and at least one acquisition")
+    if not isinstance(lag, (int, np.integer)) or lag < 1 or 2 * lag >= n:
+        raise ValueError("The interval must span more than twice the chosen lag")
+    if not np.isfinite(weight) or weight < 0:
+        raise ValueError("Penalty must be finite and nonnegative")
+    if sampled.all() or weight == 0:
+        return pred.copy()
+    eye = np.eye(n)
+    diff = eye[2 * lag:] - 2 * eye[lag:-lag] + eye[:-2 * lag]
+    hess = eye + weight * diff.T @ diff
+    operator = eye.copy()
+    free = ~sampled
+    operator[free] = np.linalg.solve(
+        hess[free][:, free], eye[free] - hess[free][:, sampled] @ eye[sampled]
+    )
+    return pred @ operator.T

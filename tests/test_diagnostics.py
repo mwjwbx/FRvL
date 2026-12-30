@@ -73,3 +73,21 @@ class ReconstructionTest(TestCase):
         for errors in ([[0], [1]], [[1], [np.nan]], [[1], [-1]]):
             with self.assertRaises(ValueError):
                 noise_response(errors)
+
+    def test_wake_correction(self):
+        from frvl.diagnostics import refine_wake_piv
+
+        x = np.random.default_rng(11).normal(size=(5, 4, 50))
+        sampled = np.arange(50) % 4 == 0
+        y = refine_wake_piv(x, sampled)
+        np.testing.assert_array_equal(x[..., sampled], y[..., sampled])
+        # Differentiate the penalty directly for the unconstrained frames.
+        second = y[..., 10:] - 2 * y[..., 5:-5] + y[..., :-10]
+        residual = y - x
+        residual[..., 10:] += 20 * second
+        residual[..., 5:-5] -= 40 * second
+        residual[..., :-10] += 20 * second
+        np.testing.assert_allclose(residual[..., ~sampled], 0, atol=1e-11)
+        np.testing.assert_array_equal(refine_wake_piv(x, sampled, weight=0), x)
+        with self.assertRaises(ValueError):
+            refine_wake_piv(x, sampled, lag=25)
