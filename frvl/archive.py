@@ -108,7 +108,7 @@ def main():
     select = p.add_mutually_exclusive_group()
     select.add_argument("--list", action="store_true", help="List identifiers without downloading")
     select.add_argument(
-        "--all", action="store_true", help="Download the full archive (about 14 GB)"
+        "--all", action="store_true", help="Download the full archive (about 15 GB)"
     )
     select.add_argument("--tag", choices=sorted({row["tag"] for row in INDEX.values()}))
     p.add_argument("--directory", type=Path, default=Path("weights"))

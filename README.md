@@ -2,7 +2,7 @@
 
 Flow reconstruction and prediction from sparse space-time observations via latent ECI sampling.
 
-[Burgers example](#run-a-two-window-burgers-reconstruction) · [Blind forecast](#blind-burgers-forecast) · [Checkpoint catalog](CHECKPOINTS.md) · [Data generators](datasets/README.md) · [2D inference](#two-dimensional-examples) · [Physical diagnostics](#physical-diagnostics)
+[Training and inference](training/README.md) · [Coordinate models](#coordinate-models) · [Burgers example](#run-a-two-window-burgers-reconstruction) · [Blind forecast](#blind-burgers-forecast) · [Checkpoint catalog](CHECKPOINTS.md) · [Data generators](datasets/README.md) · [2D inference](#two-dimensional-examples) · [Physical diagnostics](#physical-diagnostics)
 
 ## Sparse reconstruction in motion
 
@@ -61,9 +61,26 @@ python -m frvl.extrapolate --device cuda --case 20261231 --output runs/20261231 
 
 The sampler receives 16 frames ending at time 2.00. All later values, including those at both ends of the grid, are withheld. The script writes the predicted fields and scores only the next 50 frames. The zero-weight control runs automatically. Use `--device cpu` if CUDA is unavailable.
 
-## Scope
+## Training
 
-The Burgers example uses historical checkpoints. The supplied encoder uses patch tokens and a Perceiver. The global and local coordinate branches in the full FRvL design use a different encoder. These weights do not establish reproduction of the full benchmark tables. Neither training data nor optimizer state is included.
+Use the [training guide](training/README.md) to train a window autoencoder, fit its latent prior and learn a previous-window branch with the backbone frozen. The guide includes data shapes, trajectory splits and separate commands for training and sparse inference. For a quick CPU test of the four profiles, run
+
+```bash
+python -m training.smoke --all
+```
+
+For the physical consistency experiments see the [Burgers sampler](frvl/extrapolate.py) and the [Kolmogorov vorticity example](training/README.md#kolmogorov-physical-consistency-with-archived-weights).
+
+## Coordinate models
+
+[Download the coordinate models](https://github.com/mwjwbx/FRvL/releases/tag/coordinates-v1) for Burgers, Kolmogorov vorticity and the cylinder wake. Each set includes a window autoencoder, a prior and a conditional generator. From the repository root run
+
+```bash
+python -m frvl.archive --tag coordinates-v1 --inspect
+python -m frvl.coordinate_models all
+```
+
+The check runs the encoder, evaluates both latent velocities, and decodes point queries. Each generator is paired to its exact autoencoder by a fingerprint of the weights. These three sets come from separate training runs. The sparse demos use their original patch encoders. See the [model catalog](CHECKPOINTS.md) for the configuration and scope of each release.
 
 The original implementation draws on [FunDiff](https://github.com/sifanexisted/fundiff) for the function autoencoder design. The article describes the data protocols and the associated methods.
 
@@ -128,16 +145,19 @@ medians, percent_change = noise_response(scores_by_level_and_trial)
 
 For periodic vorticity with zero-mean forcing, compare the predicted and reference spatial means at each time. On a separate forecast interval, call `by_frame, average = mean_vorticity_error(reference, prediction)` with the two forecast arrays only. Report the full-field relative error alongside this diagnostic, since positive and negative errors can cancel in the spatial mean.
 
-### Optional offline correction for intermittent wake imaging
+### Temporal constraint for intermittent wake imaging
 
 `refine_wake_piv(decoded, acquired, lag=5, weight=20.0)` in [diagnostics.py](frvl/diagnostics.py) accepts reconstructed fields with time last and a boolean vector marking frames with measurements. For the 50-frame wake interval with one PIV image every four frames, use `acquired = np.arange(50) % 4 == 0`. Each fluid site is treated separately. The decoded values at PIV times stay fixed. All other times minimize the sum of squared deviations from the original reconstruction plus a penalty on squared second differences at the specified lag.
 
-The defaults come from an earlier interval of the same wake. The mean autocorrelation of centered reconstructions on frames 151–190 peaked at lag five among lags 1–12. A second difference and weight 20 minimized mean relative error on 40 calibration runs. Both sampling modes then used the same settings on frames 201–250. This optional step uses later decoded frames. Keep it separate from the base sampler and exclude it from online forecasting. Reassess the recurrence if the trajectory, flow parameters or time resolution change.
+The defaults come from an earlier interval of the same wake. The mean autocorrelation of centered reconstructions on frames 151–190 peaked at lag five among lags 1–12. A second difference and weight 20 minimized mean relative error on 40 calibration runs. Both sampling modes then used the same settings on frames 201–250. Each centered difference uses decoded values on both sides of its central time. This requires the complete interval and precludes causal forecasting. Reassess the recurrence if the trajectory, flow parameters or time resolution change.
 
 ## Repository map
 
 | Location | Contents |
 |---|---|
+| [training](training/README.md) | Window training, flow matching and inference with new models |
+| [frvl/coordinate_models.py](frvl/coordinate_models.py) | Matched coordinate models and strict loading checks |
+| [frvl/kolmogorov.py](frvl/kolmogorov.py) | Vorticity transport on the periodic grid and across window boundaries |
 | [frvl/demo.py](frvl/demo.py) | Masked Burgers inference with optional finite-volume guidance |
 | [frvl/extrapolate.py](frvl/extrapolate.py) | Blind paired forecasts with a separate random stream for control volumes |
 | [frvl/flow.py](frvl/flow.py) | Conditional latent generator, endpoint corrections and overlap penalties |
@@ -148,4 +168,4 @@ The defaults come from an earlier interval of the same wake. The mean autocorrel
 | [datasets](datasets) | Periodic Burgers, forced Kolmogorov vorticity and cylinder-wake scripts |
 | [tests](tests) | CPU model and numerical checks |
 
-Run `python -m unittest discover -s tests -v` after downloading the Burgers weights. The coordinate model test exercises randomly initialized layers with a separate configuration. It must never be used to interpret the patch checkpoints as trained coordinate-encoder weights.
+Run `python -m unittest discover -s tests -v` after downloading the Burgers weights. Run `python -m frvl.coordinate_models all` to check the nine trained coordinate-model files separately.

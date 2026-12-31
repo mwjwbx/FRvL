@@ -2979,5 +2979,705 @@
       },
       "epoch": 200
     }
+  },
+  "coordinates-burgers1d-autoencoder": {
+    "tag": "coordinates-v1",
+    "filename": "coordinates-burgers1d-autoencoder.pt",
+    "size": 46295867,
+    "sha256": "44e167fea79b77c6f088e86214e04d223e5814f9b5544b41be972a7e43d27169",
+    "parts": [
+      {
+        "name": "coordinates-burgers1d-autoencoder.pt",
+        "size": 46295867,
+        "sha256": "44e167fea79b77c6f088e86214e04d223e5814f9b5544b41be972a7e43d27169"
+      }
+    ],
+    "original_sha256": "29693eb5a4b78f2714920332e2c7cccb7a779e4b15c14d5eeeb396a1fc61b71c",
+    "format": "torch",
+    "tensors": 172,
+    "config": {
+      "model": {
+        "type": "unconditional",
+        "spatial_dim": 1,
+        "in_channels": 1,
+        "out_channels": 1,
+        "param_cond_num": 0,
+        "spatial_cond_num": 0,
+        "st_cond_num": 0,
+        "only_KLRegularization": true,
+        "latent_dim": 128,
+        "encoder": {
+          "architecture": "slice_perceiver",
+          "periodic_spatial": true,
+          "assignment_init": "xavier_uniform",
+          "learnable_temperature": true,
+          "temperature_mode": "scalar",
+          "temperature_init": 0.15,
+          "temperature_min": 0.03,
+          "temperature_max": 0.5,
+          "use_pos_enc": true,
+          "pos_enc_dim": 32,
+          "num_scales": 16,
+          "point_hidden_dim": 128,
+          "feature_dim": 368,
+          "num_slices": 8,
+          "slice_identity": true,
+          "slice_identity_init_std": 0.001,
+          "slice_identity_max_ratio": 0.1,
+          "num_latent_queries": 256,
+          "num_heads": 8,
+          "perceiver_num_heads": 8,
+          "max_encoder_points": null,
+          "perceiver_cross_depth": 2,
+          "perceiver_depth": 4,
+          "perceiver_mlp_ratio": 2,
+          "slice_chunk_size": 16384,
+          "checkpoint_chunks": false,
+          "faster_slice": false,
+          "local_branch": {
+            "spacetime": true,
+            "overlap_fraction": 0.5,
+            "operator": "continuous_integral_v1",
+            "centers_per_axis": [
+              64,
+              4
+            ],
+            "channels": 368,
+            "token_projection": "identity",
+            "input_pos_encoding": "vit_fourier_v1",
+            "center_pos_encoding": "learned_table_v1",
+            "center_pos_max_ratio": null,
+            "point_chunk_size": 32768,
+            "support_width": [
+              0.015625,
+              0.25
+            ],
+            "support_overlap": 0,
+            "support_volume_normalization": false,
+            "kernel_grid": [
+              8,
+              4
+            ],
+            "input_pos_config": {
+              "spatial_features": 32,
+              "temporal_features": 8
+            },
+            "kernel_parameterization": "reference_patch_v1",
+            "support_boundary": "partition",
+            "detail_residual": true
+          },
+          "pre_perceiver_depth": 0,
+          "branch_norm": "layer_norm",
+          "aggregation_mlp_position": "post",
+          "aggregation_projection": "linear",
+          "use_perceiver": true
+        },
+        "decoder": {
+          "vit_hidden_dim": 256,
+          "vit_layers": 4,
+          "vit_heads": 8,
+          "vit_fourier_scales": 16
+        }
+      },
+      "data": {
+        "name": "burgers1d",
+        "spatial_resolution": [
+          1024
+        ],
+        "time_resolution": 401,
+        "window_duration": 0.3,
+        "spatial_range": [
+          [
+            0,
+            1
+          ]
+        ],
+        "time_range": [
+          0,
+          2
+        ],
+        "time_coordinate_policy": "physical_window_v1"
+      },
+      "normalization": {
+        "mean": -0.03074365109205246,
+        "std": 0.5957752466201782
+      },
+      "latent_shape": [
+        256,
+        128
+      ],
+      "autoencoder_fingerprint": "bb4006a02c09db65e937cf2ceb1f1b9421988b64bb2ca2de7135bcea3c6a9880"
+    }
+  },
+  "coordinates-burgers1d-prior": {
+    "tag": "coordinates-v1",
+    "filename": "coordinates-burgers1d-prior.pt",
+    "size": 20004892,
+    "sha256": "ab06a643bf8bb2c2a2a82f6b03d02d381e08e68ee9a66328b1adeb30702c841b",
+    "parts": [
+      {
+        "name": "coordinates-burgers1d-prior.pt",
+        "size": 20004892,
+        "sha256": "ab06a643bf8bb2c2a2a82f6b03d02d381e08e68ee9a66328b1adeb30702c841b"
+      }
+    ],
+    "original_sha256": "69ff31af2e97c93768fc4dc1eb308f3270a7cea14dd5f1d39bb79ad2cd908ba3",
+    "format": "torch",
+    "tensors": 49,
+    "config": {
+      "model": {
+        "dit": {
+          "embed_dim": 256,
+          "depth": 4,
+          "num_heads": 8,
+          "mlp_ratio": 4.0,
+          "dropout": 0.0
+        }
+      },
+      "autoencoder": "coordinates-burgers1d-autoencoder",
+      "latent_shape": [
+        256,
+        128
+      ],
+      "autoencoder_fingerprint": "bb4006a02c09db65e937cf2ceb1f1b9421988b64bb2ca2de7135bcea3c6a9880"
+    }
+  },
+  "coordinates-burgers1d-conditional": {
+    "tag": "coordinates-v1",
+    "filename": "coordinates-burgers1d-conditional.pt",
+    "size": 41329403,
+    "sha256": "afdcfb6aee5481bd9cf96dc8215648e87da1f8219093eb2b15c1c89435b7d60e",
+    "parts": [
+      {
+        "name": "coordinates-burgers1d-conditional.pt",
+        "size": 41329403,
+        "sha256": "afdcfb6aee5481bd9cf96dc8215648e87da1f8219093eb2b15c1c89435b7d60e"
+      }
+    ],
+    "original_sha256": "fb2c8821460294eb2d38612de8c572901660398c542e257864e59753e79b0f83",
+    "format": "torch",
+    "tensors": 108,
+    "config": {
+      "model": {
+        "dit": {
+          "embed_dim": 256,
+          "depth": 4,
+          "num_heads": 8,
+          "mlp_ratio": 4.0,
+          "dropout": 0.0
+        }
+      },
+      "autoencoder": "coordinates-burgers1d-autoencoder",
+      "prior": "coordinates-burgers1d-prior",
+      "latent_shape": [
+        256,
+        128
+      ],
+      "autoencoder_fingerprint": "bb4006a02c09db65e937cf2ceb1f1b9421988b64bb2ca2de7135bcea3c6a9880",
+      "window_shift_steps": 15
+    }
+  },
+  "coordinates-kol2d-autoencoder": {
+    "tag": "coordinates-v1",
+    "filename": "coordinates-kol2d-autoencoder.pt",
+    "size": 79761591,
+    "sha256": "d3d2354e9a6f609f181e4f16dbae24137543d2da5fb7962a6e109ad6d08129bc",
+    "parts": [
+      {
+        "name": "coordinates-kol2d-autoencoder.pt.part001",
+        "size": 67108864,
+        "sha256": "c3d133ad1df8944e1bf91a863201d84fca6dbac2929b16d45baca83a85908fdb"
+      },
+      {
+        "name": "coordinates-kol2d-autoencoder.pt.part002",
+        "size": 12652727,
+        "sha256": "550826d87b5e7794f8159600bb9632dc04e89f20529a5287d34bb86962c3e506"
+      }
+    ],
+    "original_sha256": "2725d91bea56ef74105bcfb64de162bff51859f10b79358176663831388be663",
+    "format": "torch",
+    "tensors": 169,
+    "config": {
+      "model": {
+        "type": "unconditional",
+        "spatial_dim": 2,
+        "in_channels": 1,
+        "out_channels": 1,
+        "param_cond_num": 0,
+        "spatial_cond_num": 0,
+        "st_cond_num": 0,
+        "only_KLRegularization": true,
+        "latent_dim": 128,
+        "encoder": {
+          "architecture": "slice_perceiver",
+          "periodic_spatial": true,
+          "assignment_init": "xavier_uniform",
+          "learnable_temperature": true,
+          "temperature_mode": "scalar",
+          "temperature_init": 0.15,
+          "temperature_min": 0.03,
+          "temperature_max": 0.5,
+          "use_pos_enc": true,
+          "pos_enc_dim": 32,
+          "num_scales": 4,
+          "point_hidden_dim": 128,
+          "feature_dim": 512,
+          "num_slices": 8,
+          "slice_identity": true,
+          "slice_identity_init_std": 0.001,
+          "slice_identity_max_ratio": 0.1,
+          "num_latent_queries": 256,
+          "num_heads": 8,
+          "perceiver_num_heads": 4,
+          "max_encoder_points": null,
+          "perceiver_cross_depth": 2,
+          "perceiver_depth": 4,
+          "perceiver_mlp_ratio": 2,
+          "slice_chunk_size": 16384,
+          "checkpoint_chunks": false,
+          "faster_slice": false,
+          "local_branch": {
+            "spacetime": true,
+            "overlap_fraction": 0.5,
+            "operator": "continuous_integral_v1",
+            "centers_per_axis": [
+              8,
+              8,
+              8
+            ],
+            "channels": 512,
+            "token_projection": "identity",
+            "input_pos_encoding": "vit_fourier_v1",
+            "center_pos_encoding": "learned_table_v1",
+            "center_pos_max_ratio": null,
+            "point_chunk_size": 32768,
+            "support_width": [
+              0.125,
+              0.125,
+              0.125
+            ],
+            "support_overlap": 0,
+            "support_volume_normalization": false,
+            "kernel_grid": [
+              8,
+              8,
+              4
+            ],
+            "input_pos_config": {
+              "spatial_features": 16,
+              "temporal_features": 8
+            },
+            "kernel_parameterization": "reference_patch_v1",
+            "support_boundary": "partition",
+            "detail_residual": false
+          },
+          "pre_perceiver_depth": 0,
+          "branch_norm": "layer_norm",
+          "aggregation_mlp_position": "post",
+          "aggregation_projection": "linear",
+          "use_perceiver": true
+        },
+        "decoder": {
+          "vit_hidden_dim": 256,
+          "vit_layers": 4,
+          "vit_heads": 8,
+          "vit_fourier_scales": 8
+        }
+      },
+      "data": {
+        "name": "kol2d",
+        "spatial_resolution": [
+          128,
+          128
+        ],
+        "time_resolution": 400,
+        "window_duration": 10,
+        "spatial_range": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "time_range": [
+          0,
+          100
+        ],
+        "time_coordinate_policy": "physical_window_v1"
+      },
+      "normalization": {
+        "mean": 5.07604624999658e-09,
+        "std": 1.9900600910186768
+      },
+      "latent_shape": [
+        256,
+        128
+      ],
+      "autoencoder_fingerprint": "0f1c81315f6dd9ee8a40fec3afcc2eece18fe6aeaf0ab9ce5147c32e8012e318"
+    }
+  },
+  "coordinates-kol2d-prior": {
+    "tag": "coordinates-v1",
+    "filename": "coordinates-kol2d-prior.pt",
+    "size": 20004672,
+    "sha256": "5f828851ade8a80f6fd836816a82c5f6d7ac76bbcdf95f22b232389db71ef14d",
+    "parts": [
+      {
+        "name": "coordinates-kol2d-prior.pt",
+        "size": 20004672,
+        "sha256": "5f828851ade8a80f6fd836816a82c5f6d7ac76bbcdf95f22b232389db71ef14d"
+      }
+    ],
+    "original_sha256": "b655b738b766c675d83722e0c71a070dee560b974378c7c839e9e79cc37a57f7",
+    "format": "torch",
+    "tensors": 49,
+    "config": {
+      "model": {
+        "dit": {
+          "embed_dim": 256,
+          "depth": 4,
+          "num_heads": 8,
+          "mlp_ratio": 4.0,
+          "dropout": 0.0
+        }
+      },
+      "autoencoder": "coordinates-kol2d-autoencoder",
+      "latent_shape": [
+        256,
+        128
+      ],
+      "autoencoder_fingerprint": "0f1c81315f6dd9ee8a40fec3afcc2eece18fe6aeaf0ab9ce5147c32e8012e318"
+    }
+  },
+  "coordinates-kol2d-conditional": {
+    "tag": "coordinates-v1",
+    "filename": "coordinates-kol2d-conditional.pt",
+    "size": 41328947,
+    "sha256": "fb9805d5cd9473ce2dc6ac996ba53492a1a4268d456d4f41f444e95db1713895",
+    "parts": [
+      {
+        "name": "coordinates-kol2d-conditional.pt",
+        "size": 41328947,
+        "sha256": "fb9805d5cd9473ce2dc6ac996ba53492a1a4268d456d4f41f444e95db1713895"
+      }
+    ],
+    "original_sha256": "c14bd5888326440195384450266485023bcd7ebc495b617070c591b26fdaf5fb",
+    "format": "torch",
+    "tensors": 108,
+    "config": {
+      "model": {
+        "dit": {
+          "embed_dim": 256,
+          "depth": 4,
+          "num_heads": 8,
+          "mlp_ratio": 4.0,
+          "dropout": 0.0
+        }
+      },
+      "autoencoder": "coordinates-kol2d-autoencoder",
+      "prior": "coordinates-kol2d-prior",
+      "latent_shape": [
+        256,
+        128
+      ],
+      "autoencoder_fingerprint": "0f1c81315f6dd9ee8a40fec3afcc2eece18fe6aeaf0ab9ce5147c32e8012e318",
+      "window_shift_steps": 10
+    }
+  },
+  "coordinates-cylinder2d-autoencoder": {
+    "tag": "coordinates-v1",
+    "filename": "coordinates-cylinder2d-autoencoder.pt",
+    "size": 172005154,
+    "sha256": "13a20dccd95f41079061bb94fbfab54a864d536ce9901c7d43a173458de70012",
+    "parts": [
+      {
+        "name": "coordinates-cylinder2d-autoencoder.pt.part001",
+        "size": 67108864,
+        "sha256": "e9c09269483890630784ab91ddf86e068000ab90aa853d66d6c9338fa64b22dd"
+      },
+      {
+        "name": "coordinates-cylinder2d-autoencoder.pt.part002",
+        "size": 67108864,
+        "sha256": "c628ed665880119e17b248c224f1bb3eb48d01c3b864f43503f4591d59d421ce"
+      },
+      {
+        "name": "coordinates-cylinder2d-autoencoder.pt.part003",
+        "size": 37787426,
+        "sha256": "f968fb8041796e6381cd4627f231e47d012493392cbfc26f4b8c99399f3bcb62"
+      }
+    ],
+    "original_sha256": "d1a3647153e76aac07ca3e3c784859c30cb7ceab41ab61b79d07f299bb0a80d8",
+    "format": "torch",
+    "tensors": 169,
+    "config": {
+      "model": {
+        "type": "unconditional",
+        "spatial_dim": 2,
+        "in_channels": 1,
+        "out_channels": 1,
+        "param_cond_num": 0,
+        "spatial_cond_num": 0,
+        "st_cond_num": 0,
+        "only_KLRegularization": true,
+        "latent_dim": 128,
+        "encoder": {
+          "architecture": "slice_perceiver",
+          "periodic_spatial": false,
+          "assignment_init": "xavier_uniform",
+          "learnable_temperature": true,
+          "temperature_mode": "scalar",
+          "temperature_init": 0.15,
+          "temperature_min": 0.03,
+          "temperature_max": 0.5,
+          "use_pos_enc": true,
+          "pos_enc_dim": 32,
+          "num_scales": 4,
+          "point_hidden_dim": 192,
+          "feature_dim": 768,
+          "num_slices": 8,
+          "slice_identity": true,
+          "slice_identity_init_std": 0.001,
+          "slice_identity_max_ratio": 0.1,
+          "num_latent_queries": 256,
+          "num_heads": 8,
+          "perceiver_num_heads": 8,
+          "max_encoder_points": null,
+          "perceiver_cross_depth": 2,
+          "perceiver_depth": 4,
+          "perceiver_mlp_ratio": 2,
+          "slice_chunk_size": 16384,
+          "checkpoint_chunks": false,
+          "faster_slice": false,
+          "local_branch": {
+            "spacetime": true,
+            "overlap_fraction": 0.5,
+            "operator": "continuous_integral_v1",
+            "centers_per_axis": [
+              16,
+              16,
+              8
+            ],
+            "channels": 768,
+            "token_projection": "identity",
+            "input_pos_encoding": "vit_fourier_v1",
+            "center_pos_encoding": "learned_table_v1",
+            "center_pos_max_ratio": null,
+            "point_chunk_size": 32768,
+            "support_width": [
+              0.0625,
+              0.0625,
+              0.125
+            ],
+            "support_overlap": 0,
+            "support_volume_normalization": false,
+            "kernel_grid": [
+              8,
+              8,
+              4
+            ],
+            "input_pos_config": {
+              "spatial_features": 16,
+              "temporal_features": 8
+            },
+            "kernel_parameterization": "reference_patch_v1",
+            "support_boundary": "partition",
+            "detail_residual": false
+          },
+          "pre_perceiver_depth": 0,
+          "branch_norm": "layer_norm",
+          "aggregation_mlp_position": "post",
+          "aggregation_projection": "linear",
+          "use_perceiver": true
+        },
+        "decoder": {
+          "vit_hidden_dim": 384,
+          "vit_layers": 4,
+          "vit_heads": 8,
+          "vit_fourier_scales": 8
+        }
+      },
+      "data": {
+        "name": "cylinder2d",
+        "spatial_resolution": [
+          128,
+          128
+        ],
+        "time_resolution": 400,
+        "window_duration": 1.4,
+        "spatial_range": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "time_range": [
+          0,
+          20
+        ],
+        "time_coordinate_policy": "physical_window_v1"
+      },
+      "normalization": {
+        "mean": 0.0003485257038846612,
+        "std": 12.298336029052734
+      },
+      "latent_shape": [
+        256,
+        128
+      ],
+      "autoencoder_fingerprint": "e8a41bbd8019461a120b9051de4fc204f86acc616ac7bf5545cfe9ccd1cfeb23"
+    }
+  },
+  "coordinates-cylinder2d-prior": {
+    "tag": "coordinates-v1",
+    "filename": "coordinates-cylinder2d-prior.pt",
+    "size": 20004947,
+    "sha256": "a50be7cbf584f21120686cd5b11abd7226274f5ba2c0e4bf89186bac8b8c338e",
+    "parts": [
+      {
+        "name": "coordinates-cylinder2d-prior.pt",
+        "size": 20004947,
+        "sha256": "a50be7cbf584f21120686cd5b11abd7226274f5ba2c0e4bf89186bac8b8c338e"
+      }
+    ],
+    "original_sha256": "bf51742f9123e77bda5647b56c605d06086a62cfe807e8e389d88304f81e542e",
+    "format": "torch",
+    "tensors": 49,
+    "config": {
+      "model": {
+        "dit": {
+          "embed_dim": 256,
+          "depth": 4,
+          "num_heads": 8,
+          "mlp_ratio": 4.0,
+          "dropout": 0.0
+        }
+      },
+      "autoencoder": "coordinates-cylinder2d-autoencoder",
+      "latent_shape": [
+        256,
+        128
+      ],
+      "autoencoder_fingerprint": "e8a41bbd8019461a120b9051de4fc204f86acc616ac7bf5545cfe9ccd1cfeb23"
+    }
+  },
+  "coordinates-cylinder2d-conditional": {
+    "tag": "coordinates-v1",
+    "filename": "coordinates-cylinder2d-conditional.pt",
+    "size": 41329517,
+    "sha256": "8b71b83b7f5188d49dcb242088cbcf3f38d41542a15a031c7d4dc740d45ba338",
+    "parts": [
+      {
+        "name": "coordinates-cylinder2d-conditional.pt",
+        "size": 41329517,
+        "sha256": "8b71b83b7f5188d49dcb242088cbcf3f38d41542a15a031c7d4dc740d45ba338"
+      }
+    ],
+    "original_sha256": "fd7009b643bd4f8296f1417a813113ecb277706d3eb7e7f047802c41df5ee871",
+    "format": "torch",
+    "tensors": 108,
+    "config": {
+      "model": {
+        "dit": {
+          "embed_dim": 256,
+          "depth": 4,
+          "num_heads": 8,
+          "mlp_ratio": 4.0,
+          "dropout": 0.0
+        }
+      },
+      "autoencoder": "coordinates-cylinder2d-autoencoder",
+      "prior": "coordinates-cylinder2d-prior",
+      "latent_shape": [
+        256,
+        128
+      ],
+      "autoencoder_fingerprint": "e8a41bbd8019461a120b9051de4fc204f86acc616ac7bf5545cfe9ccd1cfeb23",
+      "window_shift_steps": 10
+    }
+  },
+  "fundiff-velocity-dit-6165-alt": {
+    "tag": "fundiff-alternates-v1",
+    "filename": "fundiff-velocity-dit-6165-alt.zip",
+    "size": 336432317,
+    "sha256": "d95f8894b3e183949e14eb83cd589f2ed25510ad473605f3a62014686963ef96",
+    "parts": [
+      {
+        "name": "fundiff-velocity-dit-6165-alt.zip.part001",
+        "size": 62914560,
+        "sha256": "1d1cc4b35c4c6e6c6b0a43682e42e9d3c7c7265c67677a919b935effa4ea8c93"
+      },
+      {
+        "name": "fundiff-velocity-dit-6165-alt.zip.part002",
+        "size": 62914560,
+        "sha256": "c2da9aaadd29a5684eb0b896533f18b7d248b10cfa1303e2cd6083b359e7bf0f"
+      },
+      {
+        "name": "fundiff-velocity-dit-6165-alt.zip.part003",
+        "size": 62914560,
+        "sha256": "63cf9ac07293ae6025d85d496838a97e988e3a5648da1f082bb015f879f54e81"
+      },
+      {
+        "name": "fundiff-velocity-dit-6165-alt.zip.part004",
+        "size": 62914560,
+        "sha256": "015de1871246885b91a567a16ce967eafcf9b05e191018801357322637011bb9"
+      },
+      {
+        "name": "fundiff-velocity-dit-6165-alt.zip.part005",
+        "size": 62914560,
+        "sha256": "3466aad00665303d56d59de40f3f17f6e223de8099db2ad2f6388eedfdfdac75"
+      },
+      {
+        "name": "fundiff-velocity-dit-6165-alt.zip.part006",
+        "size": 21859517,
+        "sha256": "53ce58cfb24bb56cfc489e652883dc820707926fe4a8421f64ffd7acc637badc"
+      }
+    ],
+    "step": "6165",
+    "format": "Orbax",
+    "file_count": 13
+  },
+  "fundiff-velocity-fae-54720-alt": {
+    "tag": "fundiff-alternates-v1",
+    "filename": "fundiff-velocity-fae-54720-alt.zip",
+    "size": 85860683,
+    "sha256": "162075998c6dddc36c366a4a5a5b72132e38ca253d39973eba053a4c93018b3f",
+    "parts": [
+      {
+        "name": "fundiff-velocity-fae-54720-alt.zip.part001",
+        "size": 62914560,
+        "sha256": "f8db5154dce512f16db4bf80bcbd24b6374675a266163bcd858f674bc22d5910"
+      },
+      {
+        "name": "fundiff-velocity-fae-54720-alt.zip.part002",
+        "size": 22946123,
+        "sha256": "34e13d5258fb9c6d7b84bbdf30dff6492a325b9079e0dc0d52f3144ed2a7bc17"
+      }
+    ],
+    "step": "54720",
+    "format": "Orbax",
+    "file_count": 14
+  },
+  "fundiff-vorticity-fae-151848-alt": {
+    "tag": "fundiff-alternates-v1",
+    "filename": "fundiff-vorticity-fae-151848-alt.zip",
+    "size": 22891103,
+    "sha256": "07e021aaa5e0ba574894bb07089f3cd65abcac3fcdb705520cf78d4d4314c3e6",
+    "parts": [
+      {
+        "name": "fundiff-vorticity-fae-151848-alt.zip",
+        "size": 22891103,
+        "sha256": "07e021aaa5e0ba574894bb07089f3cd65abcac3fcdb705520cf78d4d4314c3e6"
+      }
+    ],
+    "step": "151848",
+    "format": "Orbax",
+    "file_count": 14
   }
 }

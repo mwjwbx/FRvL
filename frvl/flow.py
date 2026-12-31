@@ -2487,7 +2487,18 @@ class ConditionalFlowMatching(nn.Module):
                 loss_kwargs = {k: v for (k, v) in physics_config.items() if k != "spatial_range"}
                 phys_type = physics_config["type"]
                 pde_name = loss_kwargs.get("pde", "burgers1d")
-                if phys_type == "dfvm":
+                if phys_type == "kolmogorov_fourier":
+                    from .kolmogorov import physical_loss
+                    if (pde_name != "kol2d" or spatial_dim != 2 or batch_size != 1
+                            or phase_num_chunks != 1 or window_size_frames != 16
+                            or stride_frames != 8 or (spatial_res_x, spatial_res_y) != (64, 64)
+                            or generation_paradigm != "sequential"):
+                        raise ValueError("Fourier correction requires one sequential Kolmogorov run")
+                    loss_phys_inter = physical_loss(
+                        z_view[:, 0], prev_phase_last_chunk_z_for_physics, decoder,
+                        loss_kwargs["forcing_field"], loss_kwargs["dt"])
+                    count_inter = 1
+                elif phys_type == "dfvm":
                     if pde_name in ("kol2d", "cylinder2d", "vorticity2d"):
                         raise NotImplementedError(
                             "2D vorticity conservation losses require PAPER_USE_DFVM_METRICS_GENUTILS=1."
@@ -2645,12 +2656,15 @@ class ConditionalFlowMatching(nn.Module):
                 if count_inter > 0:
                     loss_phys_inter = loss_phys_inter / count_inter
                     raw_phys_loss = loss_phys_inter
-                    phys_scale = data_loss_ref / raw_phys_loss.detach().clamp_min(1e-12)
-                    scale_floor = float(os.environ.get("PAPER_PHYSICS_SCALE_FLOOR", "0.0"))
-                    if scale_floor > 0.0:
-                        phys_scale = phys_scale.clamp_min(scale_floor)
-                    phys_scale = phys_scale.clamp(1e-06, 1000000.0)
-                    loss_phys_inter = raw_phys_loss * phys_scale
+                    if phys_type == "kolmogorov_fourier":
+                        loss_phys_inter = raw_phys_loss
+                    else:
+                        phys_scale = data_loss_ref / raw_phys_loss.detach().clamp_min(1e-12)
+                        scale_floor = float(os.environ.get("PAPER_PHYSICS_SCALE_FLOOR", "0.0"))
+                        if scale_floor > 0.0:
+                            phys_scale = phys_scale.clamp_min(scale_floor)
+                        phys_scale = phys_scale.clamp(1e-06, 1000000.0)
+                        loss_phys_inter = raw_phys_loss * phys_scale
                     loss_components["physics"] = loss_phys_inter.item()
                     loss_components["physics_raw"] = raw_phys_loss.item()
                     loss_components["physics_weight"] = float(active_phys_weight)
@@ -3593,7 +3607,8 @@ class ConditionalFlowMatching(nn.Module):
                 chunk_size_decode = N_points
             else:
                 decode_batch_size = min(8, effective_batch)
-                chunk_size_decode = 4096 * 4
+                chunk_size_decode = (2048 if (physics_config or {}).get("type") == "kolmogorov_fourier"
+                                     else 4096 * 4)
             print(
                 f"Final decoding: {effective_batch} chunks, N_points={N_points}, decode_batch_size={decode_batch_size}"
             )
